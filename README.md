@@ -173,14 +173,16 @@ Although you can launch a server on its own, it's not particularly helpful in is
 
 ## Environment Variable Configuration 🔧
 
-You can configure default values for all tool parameters using environment variables. This allows you to set global defaults that apply to all tools, which can be overridden on a per-call basis.
+You can configure default values for all tool parameters using environment variables. This allows you to set global defaults that apply to all tools and **lock** those values so AI agents cannot override them.
 
 ### Configuration Priority
 
 The configuration priority (from highest to lowest) is:
-1. **Tool call parameters** - Parameters explicitly provided in the tool call
-2. **Environment variables** - Global defaults set via environment variables
+1. **Environment variables** - Your configured defaults (agents cannot override these)
+2. **Tool call parameters** - Parameters provided by the AI agent
 3. **Hardcoded defaults** - Built-in default values in the code
+
+> **Why this matters:** AI agents often request more data than necessary (e.g., `max_results: 20`, `include_raw_content: true`), which increases token usage and costs. By setting environment variables, you ensure your preferences are always respected regardless of what the agent requests.
 
 ### Available Environment Variables
 
@@ -309,12 +311,40 @@ Here's an example of how to configure the Tavily MCP server with custom defaults
 }
 ```
 
+### Minimal Token Usage Configuration
+
+If you want to minimize token consumption and prevent agents from requesting excessive data:
+
+```json
+{
+  "mcpServers": {
+    "tavily-mcp": {
+      "command": "npx",
+      "args": ["-y", "@jvsteiner/tavily-mcp@latest"],
+      "env": {
+        "TAVILY_API_KEY": "your-api-key-here",
+        "TAVILY_DEFAULT_SEARCH_DEPTH": "basic",
+        "TAVILY_DEFAULT_MAX_RESULTS": "5",
+        "TAVILY_DEFAULT_INCLUDE_IMAGES": "false",
+        "TAVILY_DEFAULT_INCLUDE_IMAGE_DESCRIPTIONS": "false",
+        "TAVILY_DEFAULT_INCLUDE_RAW_CONTENT": "false",
+        "TAVILY_DEFAULT_INCLUDE_FAVICON": "false",
+        "TAVILY_DEFAULT_LIMIT": "10",
+        "TAVILY_DEFAULT_MAX_BREADTH": "5"
+      }
+    }
+  }
+}
+```
+
+With this configuration, even if an agent requests `max_results: 20` or `include_raw_content: true`, your environment variable settings will be used instead.
+
 ### Notes on Environment Variables
 
 - **Boolean values** can be specified as: `true`/`false`, `1`/`0`, or `yes`/`no` (case-insensitive)
 - **Numeric values** should be specified as plain integers (e.g., `15`, not `"15"`)
 - **String values** should be specified as-is without quotes in JSON (e.g., `"advanced"`)
-- Environment variables only set **defaults** - you can still override them in individual tool calls
+- **Environment variables take priority** - once set, AI agents cannot override them (this prevents agents from inflating token usage)
 - If an environment variable is not set or has an invalid value, the hardcoded default will be used
 
 ## Configuring MCP Clients ⚙️
