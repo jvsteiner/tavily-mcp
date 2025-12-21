@@ -91,11 +91,17 @@ function loadDefaultConfig(): DefaultConfig {
 
 const DEFAULT_CONFIG = loadDefaultConfig();
 
+// Log loaded config at startup for debugging
+console.error("[tavily-mcp] Loaded DEFAULT_CONFIG:", JSON.stringify(DEFAULT_CONFIG, null, 2));
+
 // Helper function to merge args with environment defaults
 // Priority: environment variables > provided args > hardcoded defaults
 // This ensures user-configured env vars cannot be overridden by the agent
 function mergeWithDefaults(args: any, toolName: string): any {
   const merged = { ...args };
+
+  console.error(`[tavily-mcp] mergeWithDefaults called for ${toolName}`);
+  console.error("[tavily-mcp] Input args:", JSON.stringify(args, null, 2));
 
   // Apply defaults based on tool type
   // ENV VAR takes priority over agent args when set
@@ -143,6 +149,7 @@ function mergeWithDefaults(args: any, toolName: string): any {
       DEFAULT_CONFIG.allow_external ?? args.allow_external ?? true;
   }
 
+  console.error("[tavily-mcp] Merged result:", JSON.stringify(merged, null, 2));
   return merged;
 }
 

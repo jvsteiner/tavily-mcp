@@ -1,6 +1,6 @@
 {
   "name": "@jvsteiner/tavily-mcp",
-  "version": "0.2.12",
+  "version": "0.2.13",
   "description": "MCP server for advanced web search using Tavily with environment variable configuration support",
   "type": "module",
   "bin": {
