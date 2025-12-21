@@ -1,13 +1,16 @@
 {
-  "name": "tavily-mcp",
-  "version": "0.2.10",
-  "description": "MCP server for advanced web search using Tavily",
+  "name": "@jvsteiner/tavily-mcp",
+  "version": "0.2.11",
+  "description": "MCP server for advanced web search using Tavily with environment variable configuration support",
   "type": "module",
   "bin": {
     "tavily-mcp": "./build/index.js"
   },
   "files": [
-    "build"
+    "build",
+    "README.md",
+    "ENVIRONMENT_VARIABLES.md",
+    "IMPLEMENTATION_SUMMARY.md"
   ],
   "scripts": {
     "build": "tsc && node -e \"require('fs').chmodSync('build/index.js', '755')\"",
@@ -36,10 +39,20 @@
     "tavily-extract",
     "web-extraction",
     "data-extraction",
-    "search-integration"
+    "search-integration",
+    "environment-variables",
+    "configuration"
   ],
-  "author": "Tavily",
+  "author": "jvsteiner (based on tavily-mcp by Tavily)",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/jvsteiner/tavily-mcp.git"
+  },
+  "bugs": {
+    "url": "https://github.com/jvsteiner/tavily-mcp/issues"
+  },
+  "homepage": "https://github.com/jvsteiner/tavily-mcp#readme",
   "dependencies": {
     "@modelcontextprotocol/sdk": "0.6.0",
     "dotenv": "^16.4.5",

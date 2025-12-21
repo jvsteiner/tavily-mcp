@@ -92,53 +92,55 @@ function loadDefaultConfig(): DefaultConfig {
 const DEFAULT_CONFIG = loadDefaultConfig();
 
 // Helper function to merge args with environment defaults
-// Priority: provided args > environment variables > hardcoded defaults
+// Priority: environment variables > provided args > hardcoded defaults
+// This ensures user-configured env vars cannot be overridden by the agent
 function mergeWithDefaults(args: any, toolName: string): any {
   const merged = { ...args };
 
   // Apply defaults based on tool type
+  // ENV VAR takes priority over agent args when set
   if (toolName === "tavily-search") {
     merged.search_depth =
-      args.search_depth ?? DEFAULT_CONFIG.search_depth ?? "basic";
-    merged.topic = args.topic ?? DEFAULT_CONFIG.topic ?? "general";
-    merged.days = args.days ?? DEFAULT_CONFIG.days ?? 3;
-    merged.max_results = args.max_results ?? DEFAULT_CONFIG.max_results ?? 10;
+      DEFAULT_CONFIG.search_depth ?? args.search_depth ?? "basic";
+    merged.topic = DEFAULT_CONFIG.topic ?? args.topic ?? "general";
+    merged.days = DEFAULT_CONFIG.days ?? args.days ?? 3;
+    merged.max_results = DEFAULT_CONFIG.max_results ?? args.max_results ?? 10;
     merged.include_images =
-      args.include_images ?? DEFAULT_CONFIG.include_images ?? false;
+      DEFAULT_CONFIG.include_images ?? args.include_images ?? false;
     merged.include_image_descriptions =
-      args.include_image_descriptions ??
       DEFAULT_CONFIG.include_image_descriptions ??
+      args.include_image_descriptions ??
       false;
     merged.include_raw_content =
-      args.include_raw_content ?? DEFAULT_CONFIG.include_raw_content ?? false;
+      DEFAULT_CONFIG.include_raw_content ?? args.include_raw_content ?? false;
     merged.include_favicon =
-      args.include_favicon ?? DEFAULT_CONFIG.include_favicon ?? false;
-    merged.country = args.country ?? DEFAULT_CONFIG.country ?? "";
+      DEFAULT_CONFIG.include_favicon ?? args.include_favicon ?? false;
+    merged.country = DEFAULT_CONFIG.country ?? args.country ?? "";
   } else if (toolName === "tavily-extract") {
     merged.extract_depth =
-      args.extract_depth ?? DEFAULT_CONFIG.extract_depth ?? "basic";
+      DEFAULT_CONFIG.extract_depth ?? args.extract_depth ?? "basic";
     merged.include_images =
-      args.include_images ?? DEFAULT_CONFIG.include_images ?? false;
-    merged.format = args.format ?? DEFAULT_CONFIG.format ?? "markdown";
+      DEFAULT_CONFIG.include_images ?? args.include_images ?? false;
+    merged.format = DEFAULT_CONFIG.format ?? args.format ?? "markdown";
     merged.include_favicon =
-      args.include_favicon ?? DEFAULT_CONFIG.include_favicon ?? false;
+      DEFAULT_CONFIG.include_favicon ?? args.include_favicon ?? false;
   } else if (toolName === "tavily-crawl") {
-    merged.max_depth = args.max_depth ?? DEFAULT_CONFIG.max_depth ?? 1;
-    merged.max_breadth = args.max_breadth ?? DEFAULT_CONFIG.max_breadth ?? 20;
-    merged.limit = args.limit ?? DEFAULT_CONFIG.limit ?? 50;
+    merged.max_depth = DEFAULT_CONFIG.max_depth ?? args.max_depth ?? 1;
+    merged.max_breadth = DEFAULT_CONFIG.max_breadth ?? args.max_breadth ?? 20;
+    merged.limit = DEFAULT_CONFIG.limit ?? args.limit ?? 50;
     merged.allow_external =
-      args.allow_external ?? DEFAULT_CONFIG.allow_external ?? true;
+      DEFAULT_CONFIG.allow_external ?? args.allow_external ?? true;
     merged.extract_depth =
-      args.extract_depth ?? DEFAULT_CONFIG.extract_depth ?? "basic";
-    merged.format = args.format ?? DEFAULT_CONFIG.format ?? "markdown";
+      DEFAULT_CONFIG.extract_depth ?? args.extract_depth ?? "basic";
+    merged.format = DEFAULT_CONFIG.format ?? args.format ?? "markdown";
     merged.include_favicon =
-      args.include_favicon ?? DEFAULT_CONFIG.include_favicon ?? false;
+      DEFAULT_CONFIG.include_favicon ?? args.include_favicon ?? false;
   } else if (toolName === "tavily-map") {
-    merged.max_depth = args.max_depth ?? DEFAULT_CONFIG.max_depth ?? 1;
-    merged.max_breadth = args.max_breadth ?? DEFAULT_CONFIG.max_breadth ?? 20;
-    merged.limit = args.limit ?? DEFAULT_CONFIG.limit ?? 50;
+    merged.max_depth = DEFAULT_CONFIG.max_depth ?? args.max_depth ?? 1;
+    merged.max_breadth = DEFAULT_CONFIG.max_breadth ?? args.max_breadth ?? 20;
+    merged.limit = DEFAULT_CONFIG.limit ?? args.limit ?? 50;
     merged.allow_external =
-      args.allow_external ?? DEFAULT_CONFIG.allow_external ?? true;
+      DEFAULT_CONFIG.allow_external ?? args.allow_external ?? true;
   }
 
   return merged;
