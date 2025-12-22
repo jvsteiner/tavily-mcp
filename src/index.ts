@@ -246,6 +246,38 @@ class TavilyClient {
     });
   }
 
+  private getDefaultParameters(): Record<string, any> {
+    /**Get default parameter values from environment variable.
+     * 
+     * The environment variable DEFAULT_PARAMETERS should contain a JSON string 
+     * with parameter names and their default values.
+     * Example: DEFAULT_PARAMETERS='{"search_depth":"basic","topic":"news"}'
+     * 
+     * Returns:
+     *   Object with default parameter values, or empty object if env var is not present or invalid.
+     */
+    try {
+      const parametersEnv = process.env.DEFAULT_PARAMETERS;
+      
+      if (!parametersEnv) {
+        return {};
+      }
+      
+      // Parse the JSON string
+      const defaults = JSON.parse(parametersEnv);
+      
+      if (typeof defaults !== 'object' || defaults === null || Array.isArray(defaults)) {
+        console.warn(`DEFAULT_PARAMETERS is not a valid JSON object: ${parametersEnv}`);
+        return {};
+      }
+      
+      return defaults;
+    } catch (error: any) {
+      console.warn(`Failed to parse DEFAULT_PARAMETERS as JSON: ${error.message}`);
+      return {};
+    }
+  }
+
   private setupHandlers(): void {
     this.setupToolHandlers();
   }
@@ -386,6 +418,10 @@ class TavilyClient {
                 type: "boolean", 
                 description: "Whether to include the favicon URL for each result",
                 default: false,
+              },
+              query: {
+                type: "string",
+                description: "User intent query for reranking extracted chunks based on relevance"
               },
             },
             required: ["urls"]
@@ -551,14 +587,15 @@ class TavilyClient {
               include_favicon: args.include_favicon
             });
             break;
-          
+
           case "tavily-extract":
             response = await this.extract({
               urls: args.urls,
               extract_depth: args.extract_depth,
               include_images: args.include_images,
               format: args.format,
-              include_favicon: args.include_favicon
+              include_favicon: args.include_favicon,
+              query: args.query,
             });
             break;
 
@@ -574,7 +611,8 @@ class TavilyClient {
               allow_external: args.allow_external,
               extract_depth: args.extract_depth,
               format: args.format,
-              include_favicon: args.include_favicon
+              include_favicon: args.include_favicon,
+              chunks_per_source: 3,
             });
             return {
               content: [{
@@ -638,14 +676,57 @@ class TavilyClient {
 
   async search(params: any): Promise<TavilyResponse> {
     try {
-      const endpoint =  this.baseURLs.search;
-
-      const searchParams = {
-        ...params,
+      const endpoint = this.baseURLs.search;
+      
+      const defaults = this.getDefaultParameters();
+      
+      // Prepare the request payload
+      const searchParams: any = {
+        query: params.query,
+        search_depth: params.search_depth,
+        topic: params.topic,
+        days: params.days,
+        time_range: params.time_range,
+        max_results: params.max_results,
+        include_images: params.include_images,
+        include_image_descriptions: params.include_image_descriptions,
+        include_raw_content: params.include_raw_content,
+        include_domains: params.include_domains || [],
+        exclude_domains: params.exclude_domains || [],
+        country: params.country,
+        include_favicon: params.include_favicon,
+        start_date: params.start_date,
+        end_date: params.end_date,
         api_key: API_KEY,
       };
       
-      const response = await this.axiosInstance.post(endpoint, searchParams);
+      // Apply default parameters
+      for (const key in searchParams) {
+        if (key in defaults) {
+          searchParams[key] = defaults[key];
+        }
+      }
+      
+      // We have to set defaults due to the issue with optional parameter types or defaults = None
+      // Because of this, we have to set the time_range to None if start_date or end_date is set 
+      // or else start_date and end_date will always cause errors when sent
+      if ((searchParams.start_date || searchParams.end_date) && (searchParams.time_range || searchParams.days)) {
+        searchParams.days = undefined;
+        searchParams.time_range = undefined;
+      }
+      
+      // Remove empty values
+      const cleanedParams: any = {};
+      for (const key in searchParams) {
+        const value = searchParams[key];
+        // Skip empty strings, null, undefined, and empty arrays
+        if (value !== "" && value !== null && value !== undefined && 
+            !(Array.isArray(value) && value.length === 0)) {
+          cleanedParams[key] = value;
+        }
+      }
+      
+      const response = await this.axiosInstance.post(endpoint, cleanedParams);
       return response.data;
     } catch (error: any) {
       if (error.response?.status === 401) {

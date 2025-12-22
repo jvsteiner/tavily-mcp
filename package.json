@@ -1,6 +1,6 @@
 {
   "name": "@jvsteiner/tavily-mcp",
-  "version": "0.2.14",
+  "version": "0.2.15",
   "description": "MCP server for advanced web search using Tavily with environment variable configuration support",
   "type": "module",
   "bin": {
@@ -54,7 +54,7 @@
   },
   "homepage": "https://github.com/jvsteiner/tavily-mcp#readme",
   "dependencies": {
-    "@modelcontextprotocol/sdk": "0.6.0",
+    "@modelcontextprotocol/sdk": "1.24.0",
     "dotenv": "^16.4.5",
     "axios": "^1.6.7",
     "yargs": "^17.7.2"
