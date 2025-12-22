@@ -28,6 +28,7 @@ interface DefaultConfig {
   include_raw_content?: boolean;
   include_favicon?: boolean;
   country?: string;
+  max_query_length?: number;
 
   // Extract/Crawl parameters
   extract_depth?: string;
@@ -76,6 +77,7 @@ function loadDefaultConfig(): DefaultConfig {
       process.env.TAVILY_DEFAULT_INCLUDE_FAVICON,
     ),
     country: parseEnvString(process.env.TAVILY_DEFAULT_COUNTRY),
+    max_query_length: parseEnvNumber(process.env.TAVILY_DEFAULT_MAX_QUERY_LENGTH),
 
     // Extract/Crawl parameters
     extract_depth: parseEnvString(process.env.TAVILY_DEFAULT_EXTRACT_DEPTH),
@@ -106,6 +108,13 @@ function mergeWithDefaults(args: any, toolName: string): any {
   // Apply defaults based on tool type
   // ENV VAR takes priority over agent args when set
   if (toolName === "tavily-search") {
+    // Truncate query if max_query_length is configured
+    const maxQueryLen = DEFAULT_CONFIG.max_query_length;
+    if (maxQueryLen && args.query && args.query.length > maxQueryLen) {
+      console.error(`[tavily-mcp] Query truncated from ${args.query.length} to ${maxQueryLen} chars`);
+      merged.query = args.query.substring(0, maxQueryLen);
+    }
+
     merged.search_depth =
       DEFAULT_CONFIG.search_depth ?? args.search_depth ?? "basic";
     merged.topic = DEFAULT_CONFIG.topic ?? args.topic ?? "general";

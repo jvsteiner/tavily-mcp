@@ -3,7 +3,8 @@
     "allow": [
       "Bash(npm run build:*)",
       "Bash(node test-merge.mjs:*)",
-      "Bash(TAVILY_API_KEY=test TAVILY_DEFAULT_MAX_RESULTS=5 TAVILY_DEFAULT_INCLUDE_RAW_CONTENT=false TAVILY_DEFAULT_SEARCH_DEPTH=basic node:*)"
+      "Bash(TAVILY_API_KEY=test TAVILY_DEFAULT_MAX_RESULTS=5 TAVILY_DEFAULT_INCLUDE_RAW_CONTENT=false TAVILY_DEFAULT_SEARCH_DEPTH=basic node:*)",
+      "Bash(TAVILY_API_KEY=test TAVILY_DEFAULT_MAX_QUERY_LENGTH=100 node:*)"
     ]
   }
 }

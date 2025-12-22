@@ -200,6 +200,7 @@ TAVILY_DEFAULT_INCLUDE_IMAGE_DESCRIPTIONS=true # Options: true, false
 TAVILY_DEFAULT_INCLUDE_RAW_CONTENT=false       # Options: true, false
 TAVILY_DEFAULT_INCLUDE_FAVICON=true            # Options: true, false
 TAVILY_DEFAULT_COUNTRY=united states           # Country name in lowercase
+TAVILY_DEFAULT_MAX_QUERY_LENGTH=400            # Truncate long queries (prevents 400 errors)
 ```
 
 #### Extract Tool Parameters
@@ -330,14 +331,17 @@ If you want to minimize token consumption and prevent agents from requesting exc
         "TAVILY_DEFAULT_INCLUDE_RAW_CONTENT": "false",
         "TAVILY_DEFAULT_INCLUDE_FAVICON": "false",
         "TAVILY_DEFAULT_LIMIT": "10",
-        "TAVILY_DEFAULT_MAX_BREADTH": "5"
+        "TAVILY_DEFAULT_MAX_BREADTH": "5",
+        "TAVILY_DEFAULT_MAX_QUERY_LENGTH": "400"
       }
     }
   }
 }
 ```
 
-With this configuration, even if an agent requests `max_results: 20` or `include_raw_content: true`, your environment variable settings will be used instead.
+With this configuration:
+- Even if an agent requests `max_results: 20` or `include_raw_content: true`, your environment variable settings will be used instead
+- Long queries are automatically truncated to prevent Tavily API 400 errors (agents often send entire research briefs as queries)
 
 ### Notes on Environment Variables
 
